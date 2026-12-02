@@ -5,7 +5,7 @@
   const config = window.WFT_INQUIRY_CONFIG || {};
   const recipient = 'wft@wifinetech.co.kr';
   const endpoint = String(config.endpoint || '').trim();
-  const ready = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint) || /^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(endpoint);
+  let ready = false;
   const status = document.getElementById('inquiry-status');
   const send = document.getElementById('send-inquiry');
   let sending = false;
@@ -62,16 +62,16 @@
     if (sending) return;
     if (!ready) { display('unavailable','error'); return; }
     if (!form.reportValidity()) return;
-    const {data,subject,body} = payload();
-    data.set('subject', subject);
-    data.set('message', body);
-    data.set('branch',form.dataset.branch);
+    const raw = new FormData(form);
+    const data = Object.fromEntries(raw.entries());
+    data.branch = form.dataset.branch;
+    data.category = form.elements.category.selectedOptions[0].textContent;
     sending = true; send.disabled = true;
     form.setAttribute('aria-busy','true'); render(); display('sending');
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 45000);
     try {
-      const response = await fetch(endpoint, {method:'POST',body:data,headers:{Accept:'application/json'},signal:controller.signal});
+      const response = await fetch(endpoint, {method:'POST',body:JSON.stringify(data),headers:{Accept:'application/json','Content-Type':'application/json'},signal:controller.signal});
       const result = await response.json();
       if (!response.ok || result.errors || result.ok !== true) throw new Error('Unconfirmed submission');
       form.reset(); display('success','success');
@@ -84,4 +84,6 @@
   });
   window.addEventListener('wft:language',render);
   render();
+  fetch('/api/inquiry-status',{cache:'no-store',headers:{Accept:'application/json'}})
+    .then(r=>r.ok?r.json():null).then(result=>{ready=result?.ready===true;render();}).catch(()=>{});
 })();

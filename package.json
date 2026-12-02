@@ -1,0 +1,20 @@
+{
+  "name": "wifinetech-inquiry",
+  "version": "1.0.0",
+  "description": "2026-10-21 / \ucd5c\uc2e0 \ubc18\uc601 \ubc84\uc804: 27 \uc6d0\ubcf8 \ucee4\ubc0b: 565f1bebea5a0d58c23604de774ee5bd40cb9572",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "nodemailer": "10.6.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
