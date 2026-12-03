@@ -81,3 +81,4 @@ GitHub에 업로드한 뒤 Work의 기존 사이트와 자동으로 양방향 �
 - https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
 
 GitHub 웹브라우저 업로드는 한 번에 최대 100개 파일, 파일당 25 MiB 제한이 있으므로 이 패키지는 Desktop 업로드를 안내합니다.
+Cafe24 auto deployment test - 2026-12-03
