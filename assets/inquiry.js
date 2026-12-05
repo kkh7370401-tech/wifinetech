@@ -43,8 +43,8 @@
   function render() {
     const disclosure = document.getElementById('inquiry-disclosure');
     disclosure.textContent = messages[lang()][ready ? 'disclosureOnline' : 'disclosureOffline'];
-    send.disabled = !ready || sending;
-    send.setAttribute('aria-disabled', String(!ready || sending));
+    send.disabled = sending;
+    send.setAttribute('aria-disabled', String(sending));
     if (statusKey) display(statusKey, state);
   }
   function payload() {
@@ -60,7 +60,6 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
-    if (!ready) { display('unavailable','error'); return; }
     if (!form.reportValidity()) return;
     const raw = new FormData(form);
     const data = Object.fromEntries(raw.entries());
@@ -72,6 +71,9 @@
     const timeout = setTimeout(() => controller.abort(), 45000);
     try {
       const response = await fetch(endpoint, {method:'POST',body:JSON.stringify(data),headers:{Accept:'application/json','Content-Type':'application/json'},signal:controller.signal});
+      if (response.status === 503) {
+        ready = false; display('unavailable','error'); return;
+      }
       const result = await response.json();
       if (!response.ok || result.errors || result.ok !== true) throw new Error('Unconfirmed submission');
       form.reset(); display('success','success');
