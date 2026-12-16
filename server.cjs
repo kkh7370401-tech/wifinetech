@@ -36,7 +36,15 @@ function createApp({env=process.env, transport}={}) {
     const result=await mail.sendMail({from:{name:'와이파인텍 홈페이지',address:RECIPIENT},to:RECIPIENT,replyTo:val('email'),subject:'[홈페이지 문의 / '+val('branch')+'] '+(val('subject')||val('category')||'기술문의'),text:Object.entries(labels).map(([k,label])=>label+': '+val(k)).join('\n\n'),disableFileAccess:true,disableUrlAccess:true});
     if(!result.accepted?.some(x=>String(x).toLowerCase()===RECIPIENT))throw new Error('not accepted');
     json(res,200,{ok:true});
-   }catch(e){console.error('Inquiry delivery failed:', ['EAUTH','ETIMEDOUT','ECONNECTION','ESOCKET','EENVELOPE','EMESSAGE'].includes(e.code)?e.code:'SEND_FAILED');json(res,502,{ok:false});}finally{busy--;}
+   }catch(e){
+    const groups = new Map([
+     ['EAUTH','M01'],['ETIMEDOUT','M02'],['ECONNECTION','M03'],['EDNS','M04'],
+     ['ESOCKET','M05'],['ETLS','M05'],['EENVELOPE','M06'],['EMESSAGE','M07']
+    ]);
+    const ref = groups.get(e?.code) || 'M99';
+    console.error('Inquiry delivery failed:',ref);
+    json(res,502,{ok:false,ref});
+   }finally{busy--;}
    return;
   }
   if(!['GET','HEAD'].includes(req.method))return json(res,405,{ok:false});
