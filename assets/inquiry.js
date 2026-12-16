@@ -3,7 +3,7 @@
   const form = document.getElementById('inquiry-form');
   if (!form) return;
   const config = window.WFT_INQUIRY_CONFIG || {};
-  const recipient = 'wft@wifinetech.co.kr';
+  const recipient = 'wft2@wifinetech.co.kr';
   const endpoint = String(config.endpoint || '').trim();
   let ready = false;
   const status = document.getElementById('inquiry-status');

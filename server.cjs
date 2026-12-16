@@ -1,7 +1,7 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const nodemailer=require('nodemailer');
-const RECIPIENT='wft@wifinetech.co.kr';
+const RECIPIENT='wft2@wifinetech.co.kr';
 function createApp({env=process.env, transport}={}) {
  const root=__dirname, origins=new Set((env.SITE_ORIGIN||'').split(',').map(x=>x.trim()).filter(Boolean));
  const ready=!!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && origins.size);
@@ -42,7 +42,10 @@ function createApp({env=process.env, transport}={}) {
      ['ESOCKET','M05'],['ETLS','M05'],['EENVELOPE','M06'],['EMESSAGE','M07']
     ]);
     const ref = groups.get(e?.code) || 'M99';
-    console.error('Inquiry delivery failed:',ref);
+    // Log only allowlisted SMTP diagnostic fields, never raw responses, message data or credentials.
+    const smtpCode = Number.isInteger(e?.responseCode) && e.responseCode >= 100 && e.responseCode <= 599 ? e.responseCode : null;
+    const command = ['AUTH','AUTH LOGIN','AUTH PLAIN','AUTH CRAM-MD5','AUTH XOAUTH2','CONN','EHLO','HELO','STARTTLS','MAIL FROM','RCPT TO','DATA'].includes(e?.command) ? e.command : null;
+    console.error('Inquiry delivery failed:',JSON.stringify({ref,smtpCode,command,at:new Date().toISOString()}));
     json(res,502,{ok:false,ref});
    }finally{busy--;}
    return;
