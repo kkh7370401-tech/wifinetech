@@ -34,10 +34,11 @@
       failed:'未能确认提交成功。填写内容已保留，请稍后重试或发送邮件至'+recipient+'。'
     }
   };
+  let failureRef = '';
   let statusKey = '', state = '';
   function display(key, type = '') {
     statusKey = key; state = type;
-    status.textContent = messages[lang()][key] || '';
+    status.textContent = (messages[lang()][key] || '') + (key === 'failed' && failureRef ? ' [' + failureRef + ']' : '');
     status.dataset.state = type;
   }
   function render() {
@@ -65,6 +66,7 @@
     const data = Object.fromEntries(raw.entries());
     data.branch = form.dataset.branch;
     data.category = form.elements.category.selectedOptions[0].textContent;
+    failureRef = '';
     sending = true; send.disabled = true;
     form.setAttribute('aria-busy','true'); render(); display('sending');
     const controller = new AbortController();
@@ -74,7 +76,9 @@
       if (response.status === 503) {
         ready = false; display('unavailable','error'); return;
       }
+      if (!response.ok) failureRef = 'H' + response.status;
       const result = await response.json();
+      if (response.status === 502 && typeof result?.ref === 'string' && /^M(?:0[1-7]|99)$/.test(result.ref)) failureRef = result.ref;
       if (!response.ok || result.errors || result.ok !== true) throw new Error('Unconfirmed submission');
       form.reset(); display('success','success');
     } catch (_) {
